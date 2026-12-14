@@ -361,6 +361,8 @@ main{padding-block:36px 64px}
 .mission-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mission-options button{width:100%;min-height:54px;text-align:left;white-space:normal}
 .mission-controls{display:flex;flex-wrap:wrap;gap:8px}
+.mission-knowledge{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.mission-knowledge li{border:1px solid var(--sky);border-radius:20px;padding:4px 12px}
 #v-space:fullscreen{box-sizing:border-box;width:100%;max-width:none;overflow:auto;padding:clamp(12px,3vw,40px);background:#0e202e}
 #v-space:fullscreen .mission-card{max-width:1400px;margin:0 auto;font-size:clamp(1rem,2.4vw,1.55rem)}
 #v-space:fullscreen .mission-options button{font-size:inherit}
@@ -1004,9 +1006,13 @@ const space=$('#v-space');
 let mission=null;
 $('#open-plan').insertAdjacentHTML('afterend','<button type="button" class="btn alt" id="open-space">Ғарыш миссиясы</button>');
 $('#open-space').onclick=()=>go('space');
+function missionKnowledge(){
+  const learned=CLASSES.filter(topic=>store.missions[topic.id]>0);
+  return '<p><b>Білімі</b> · '+learned.length+' / '+CLASSES.length+' · '+(learned.length+1)+'-деңгей</p>'+
+    (learned.length?'<ul class="mission-knowledge" aria-label="Меңгерген тақырыптар">'+learned.map(topic=>'<li>'+esc(topic.name)+'</li>').join('')+'</ul>':'<p>Әр планетаны алғаш өткенде оның тақырыбы біліміңе қосылады.</p>');
+}
 function renderSpace(focus=false){
-  const completed=CLASSES.filter(topic=>store.missions[topic.id]>0).length;
-  space.innerHTML='<header class="card space-head"><h2 class="sec-title" tabindex="-1">Ғарыш миссиясы</h2><p class="lead">Планетаны таңда, ережені оқы да, ғарышкермен бірге қарсыласқа шық.</p><p class="space-count">'+completed+' / '+CLASSES.length+' планета өтті</p>'+missionBoardButton()+'</header><div class="space-map">'+CLASSES.map(topic=>
+  space.innerHTML='<header class="card space-head"><h2 class="sec-title" tabindex="-1">Ғарыш миссиясы</h2><p class="lead">🧑‍🚀 Сен — ғарышкерсің. Планетаны таңда, ережесін оқы және сайысқа шық.</p>'+missionKnowledge()+missionBoardButton()+'</header><div class="space-map">'+CLASSES.map(topic=>
     '<button type="button" class="planet" data-planet="'+topic.id+'"><span class="planet-orb" aria-hidden="true" style="--h:'+topic.h+'"></span><strong>'+topic.name+'</strong><small>'+(store.missions[topic.id]>0?'✓ Өтті':'Миссияны ашу')+'</small></button>'
   ).join('')+'</div>';
   space.querySelectorAll('[data-planet]').forEach(button=>button.onclick=()=>go('planet-'+button.dataset.planet));
@@ -1061,18 +1067,19 @@ function showPlanet(topic){
     '<p><span aria-hidden="true">'+avatar+'</span> Қарсылас — '+guard+'. Жеңу үшін '+MISSION_LENGTH+' сұрақтан кемінде '+MISSION_TARGET+' дұрыс жауап жина.</p>'+
     '<button class="btn" type="button" id="space-start">Сайысты бастау</button></article>';
   $('#space-back').onclick=()=>{go('space');space.querySelector('h2').focus()};
-  $('#space-start').onclick=()=>{
-    mission={topic,questions:missionQuestions(topic),index:0,score:0};
-    showMissionQuestion();
-  };
+  $('#space-start').onclick=()=>startMission(topic);
   space.querySelector('h2').focus();
+}
+function startMission(topic){
+  mission={topic,questions:missionQuestions(topic),index:0,score:0};
+  showMissionQuestion();
 }
 function showMissionQuestion(){
   const {topic,questions,index,score}=mission, q=questions[index];
   const [avatar,guard]=PLANET_GUARDS[topic.id];
   const mistakes=index-score;
   space.innerHTML='<article class="card mission-card">'+missionHeading(topic.name+' · сайыс')+
-    '<div class="mission-arena"><div class="mission-player"><span class="mission-avatar" aria-hidden="true">🧑‍🚀</span><b>Ғарышкер</b><progress id="space-shield" aria-label="Ғарышкер қалқаны" max="'+MISSION_SHIELD+'" value="'+Math.max(0,MISSION_SHIELD-mistakes)+'"></progress></div>'+
+    '<div class="mission-arena"><div class="mission-player"><span class="mission-avatar" aria-hidden="true">🧑‍🚀</span><b>Сен · Ғарышкер</b><progress id="space-shield" aria-label="Ғарышкер қалқаны" max="'+MISSION_SHIELD+'" value="'+Math.max(0,MISSION_SHIELD-mistakes)+'"></progress></div>'+
     '<div class="mission-player"><span class="mission-avatar mission-alien" aria-hidden="true">'+avatar+'</span><b>'+guard+'</b><progress id="space-guard" aria-label="Қарсыластың қалқаны" max="'+MISSION_TARGET+'" value="'+Math.max(0,MISSION_TARGET-score)+'"></progress></div></div>'+
     '<p><b>'+(index+1)+' / '+questions.length+'</b> · '+esc(q.prompt)+'</p>'+(q.sentence?'<p class="sentence">'+q.sentence+'</p>':'')+
     '<div class="mission-options">'+q.opts.map((option,i)=>'<button type="button" class="btn alt" data-answer="'+i+'">'+esc(option.t)+'</button>').join('')+'</div>'+
@@ -1092,9 +1099,15 @@ function showMissionQuestion(){
     });
     try{await playMissionShot(arena,correct)}catch{}
     if(!arena.isConnected||space.hidden)return;
-    $('#space-shield').value=Math.max(0,MISSION_SHIELD-(index+1-mission.score));
+    const shield=Math.max(0,MISSION_SHIELD-(index+1-mission.score));
+    $('#space-shield').value=shield;
     $('#space-guard').value=Math.max(0,MISSION_TARGET-mission.score);
     $('#space-feedback').textContent=(correct?'Дұрыс! ':'Қате. ')+q.why;
+    if(shield===0){
+      $('#space-feedback').textContent+=' Қалқаның таусылды.';
+      next.textContent='Тестті қайта бастау';
+      next.onclick=()=>startMission(topic);
+    }
     next.hidden=false;
     next.focus();
   });
@@ -1107,13 +1120,16 @@ function showMissionQuestion(){
 }
 function showMissionResult(){
   const {topic,score,questions}=mission, passed=score>=MISSION_TARGET;
+  const newlyLearned=passed&&!store.missions[topic.id];
   if(passed){
     store.missions[topic.id]=Math.max(store.missions[topic.id]||0,score);
     save();
   }
   space.innerHTML='<article class="card mission-card">'+missionHeading(passed?'Миссия орындалды!':'Миссияны қайталап көр')+
     '<p><b>'+score+' / '+questions.length+'</b> дұрыс жауап.</p>'+
-    '<p>'+(passed?'Ғарышкер жеңді. Келесі планетаны таңдауға болады.':'Ережеге қайта қарап, сайысты тағы бір рет баста.')+'</p>'+
+    '<p>'+(passed?'Сен жеңдің! Келесі планетаны таңдауға болады.':'Ережеге қайта қарап, сайысты тағы бір рет баста.')+'</p>'+
+    (newlyLearned?'<p><b>Біліміңе қосылды</b> · '+esc(topic.name)+'</p>':'')+
+    (passed?missionKnowledge():'')+
     '<button class="btn" type="button" id="space-again">Ережеге оралу</button></article>';
   $('#space-back').onclick=()=>{go('space');space.querySelector('h2').focus()};
   $('#space-again').onclick=()=>showPlanet(topic);
