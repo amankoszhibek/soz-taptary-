@@ -325,6 +325,48 @@ main{padding-block:36px 64px}
   #plan-result .plan-answer{font-size:8.5pt}
 }
 
+/* AI көмекші */
+.ai-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.ai-chat{display:grid;gap:14px;min-width:0}
+.ai-log{display:flex;flex-direction:column;min-height:180px;max-height:390px;overflow:auto;gap:12px;padding:4px}
+.ai-message{background:var(--sky-soft);padding:10px 14px;border-radius:12px;align-self:flex-start;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-message.mine{align-self:flex-end;background:var(--hero);color:var(--hero-ink)}
+.ai-message strong{display:block;font-size:13px;margin-bottom:3px}
+.ai-form{display:grid;gap:8px}
+.ai-form textarea,.ai-topics{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:10px}
+.ai-form textarea{resize:vertical}
+.ai-form .btn{justify-self:end}
+.ai-status{color:var(--muted);min-height:1.6em;font-size:14px}
+.ai-guide{align-self:start;display:grid;gap:12px}
+.ai-guide button{text-align:left}
+@media(max-width:670px){.ai-layout{grid-template-columns:1fr}.ai-guide{grid-row:1}}
+/* Ғарыш миссиясы */
+.space-head{position:relative;overflow:hidden;background:radial-gradient(circle at 86% 20%,#226078,transparent 36%),linear-gradient(125deg,#0c2638,#12374f);color:#fff;border:0;margin-bottom:18px}
+.space-head .lead{color:#d8edf6}
+.space-head .space-count{margin-top:14px;color:#f5cb58;font-weight:700}
+.space-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.planet{display:grid;justify-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 8px;text-align:center;min-width:0}
+.planet:hover{border-color:var(--sky)}
+.planet small{color:var(--muted)}
+.planet-orb{width:54px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 25%,hsl(var(--h) 80% 84%),transparent 40%),repeating-linear-gradient(-25deg,hsl(var(--h) 65% 54%) 0 10px,hsl(var(--h) 58% 37%) 11px 19px);box-shadow:inset -8px -9px 14px #00192866}
+.mission-card{margin-top:16px;display:grid;gap:14px}
+.mission-card .btn{justify-self:start}
+.mission-arena{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 115%,#2b367a,transparent 70%),#0a1427}
+.mission-player{display:grid;place-items:center;align-content:end;gap:4px;padding:16px 12px;border-radius:10px;text-align:center;min-width:0}
+.mission-avatar{display:grid;place-items:center;min-width:1.5em;height:1.5em;margin-bottom:6px;border-radius:50%;font-size:clamp(2.6rem,7vw,5rem);line-height:1;background:radial-gradient(circle,#274a74,transparent 70%)}
+.mission-alien{background:radial-gradient(circle,#574079,transparent 70%)}
+.mission-bolt{position:absolute;z-index:1;width:32px;height:8px;border-radius:100%;background:#fff;color:#65e8ff;box-shadow:0 0 8px 4px currentColor;pointer-events:none}
+.mission-bolt.alien{color:#ff8dc7}
+.mission-player progress{display:block;width:100%;accent-color:var(--sky);margin-top:6px}
+.mission-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mission-options button{width:100%;min-height:54px;text-align:left;white-space:normal}
+.mission-controls{display:flex;flex-wrap:wrap;gap:8px}
+#v-space:fullscreen{box-sizing:border-box;width:100%;max-width:none;overflow:auto;padding:clamp(12px,3vw,40px);background:#0e202e}
+#v-space:fullscreen .mission-card{max-width:1400px;margin:0 auto;font-size:clamp(1rem,2.4vw,1.55rem)}
+#v-space:fullscreen .mission-options button{font-size:inherit}
+.mission-options .mission-right{background:var(--good-bg);color:var(--good);opacity:1}
+.mission-options .mission-wrong{background:var(--bad-bg);color:var(--bad);opacity:1}
+@media(max-width:470px){.mission-options{grid-template-columns:1fr}.space-map{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
 </head>
@@ -335,10 +377,9 @@ main{padding-block:36px 64px}
     <div class="brand">
       <div class="eyebrow">Қазақ тілі · морфология</div>
       <h1>Сөз таптары</h1>
-      <p>Он сөз табының теориясы, 90-нан астам жаттығу сұрағы және 100 ұпайлық емтихан. Оқы, жаттық, тексер.</p>
+      <p>Он планетаны арала. Әр планетада сөз табын оқып, сайыстан өт. Біліміңді 100 ұпайлық емтиханда тексер.</p>
       <div class="hero-actions">
         <button type="button" class="btn primary" id="open-plan">ҚМЖ жасау <span aria-hidden="true">→</span></button>
-        <button type="button" class="btn alt" id="open-comparison">Түсіндіру кестесі <span aria-hidden="true">↓</span></button>
       </div>
     </div>
     <div class="hstat" id="hstat"></div>
@@ -348,19 +389,41 @@ main{padding-block:36px 64px}
 
 <nav class="tabs" aria-label="Бөлімдер">
   <div class="wrap" role="tablist" aria-label="Тренажер бөлімдері">
-    <button class="tab" role="tab" data-v="theory">Теория</button>
-    <button class="tab" role="tab" data-v="practice">Жаттығу</button>
+    <button class="tab" role="tab" data-v="space">Ғарыш миссиясы</button>
     <button class="tab" role="tab" data-v="exam">Емтихан 100/100</button>
     <button class="tab" role="tab" data-v="progress">Прогресс</button>
     <button class="tab" role="tab" data-v="plan">ҚМЖ</button>
+    <button class="tab" role="tab" data-v="ai">AI көмекші</button>
   </div>
 </nav>
 
 <main class="wrap">
-  <section class="view" id="v-theory"></section>
-  <section class="view" id="v-practice" hidden></section>
   <section class="view" id="v-exam" hidden></section>
   <section class="view" id="v-progress" hidden></section>
+  <section class="view" id="v-space" hidden></section>
+  <section class="view" id="v-ai" hidden data-online="false">
+    <h2 class="sec-title">AI көмекші</h2>
+    <p class="lead">Сөйлеміңді талдауға жібер немесе өзіңді қызықтырған сұрақты қой.</p>
+    <div class="ai-layout">
+      <div class="card ai-chat">
+        <div class="ai-log" id="ai-log" role="log" aria-label="Сұхбат" aria-live="polite"></div>
+        <form class="ai-form" id="ai-form">
+          <label for="ai-question">Сұрағың</label>
+          <textarea id="ai-question" rows="2" maxlength="600" required placeholder="«Үш оқушы келді» сөйлеміндегі сөз таптарын ата."></textarea>
+          <button class="btn" type="submit">Жіберу</button>
+        </form>
+        <p class="ai-status" id="ai-status" role="status"></p>
+      </div>
+      <div class="card ai-guide">
+        <h3>Дайын көмек</h3>
+        <label for="ai-topic">Сөз табы</label>
+        <select class="ai-topics" id="ai-topic"></select>
+        <button type="button" class="btn alt" id="ai-rule">Ережені түсіндір</button>
+        <button type="button" class="btn alt" id="ai-example">Мысал көрсет</button>
+        <button type="button" class="btn alt" id="ai-compare">«Мен» сөзінің екі қызметі</button>
+      </div>
+    </div>
+  </section>
   <section class="view" id="v-plan" hidden>
     <h2 class="sec-title">Қысқа мерзімді жоспар</h2>
     <p class="lead">Тақырыпты, сыныпты және сабақ ұзақтығын таңдаңыз. ҚМЖ сабақ кезеңдерін, тапсырмаларды және бағалау өлшемдерін кестеге жинайды.</p>
@@ -563,7 +626,17 @@ const CTX=[
  ['modal','[[Мүмкін]], ол ертең келеді.'],
  ['modal','[[Әрине]], мен барамын.'],
  ['modal','[[Шамасы]], жаңбыр жауады.'],
- ['modal','[[Сірә]], ол білмейді.']
+ ['modal','[[Сірә]], ол білмейді.'],
+ ['zat','Ғарышкер [[антеннаны]] жөндеді.'],
+ ['sin','Зымыран [[жарық]] дәлізден өтті.'],
+ ['san','Экипаж [[төртінші]] планетаға қонды.'],
+ ['esim','[[Біз]] белгісіз ғаламшарға қондық.'],
+ ['est','Зымыран аспанға [[көтерілді]].'],
+ ['ust','Ғарышкер стансаға [[кеше]] жетті.'],
+ ['shy','Біз Жер [[туралы]] хабар жібердік.'],
+ ['odag','[[Алақай]], байланыс қалпына келді!'],
+ ['elik','Қозғалтқыш [[гүрс]] етті.'],
+ ['modal','[[Бәлкім]], бұл белгі көрші планетадан келген шығар.']
 ].map(r=>({c:r[0],s:r[1].includes('[[')?r[1]:r[2]?r[2]:r[1]}));
 CTX[0].s='[[Мектеп]] — білім ордасы.';
 
@@ -599,12 +672,15 @@ const TH=[
  ['shy','«Анам мен әкем» тіркесіндегі «мен» қай сөз табы?','жалғаулық шылау',['жіктеу есімдігі','зат есім','етістік'],'Тең сөздерді байланыстырады, сондықтан шылау.'],
  ['shy','«Ма, ме, ба, бе, ғана, ғой» қандай шылау?','демеулік шылау',['септеулік шылау','жалғаулық шылау','сын есім'],'Демеулік шылау сөзге қосымша мағына үстейді.'],
  ['shy','Қай сөз табының өзіндік мағынасы жоқ, ол көмекші сөз болып саналады?','шылау',['зат есім','етістік','сан есім'],'Көмекші сөз — шылау.'],
- ['odag','Одағай нені білдіреді?','сезім, көңіл-күй, ырық',['заттың белгісін','істің жүру тәсілін','заттың санын'],'Одағай сөз тек сезімді білдіреді.'],
+ ['odag','«Алақай, біз қондық!» дегенде ғарышкер қандай көңіл күйін білдірді?','қуаныш',['өкініш','қорқыныш','реніш'],'«Алақай» — қуанышты білдіретін көңіл күй одағайы.'],
+ ['odag','«Әй, бері кел!» сөйлемінде «әй» не үшін айтылған?','назар аударту үшін',['қимылды сипаттау үшін','санын білдіру үшін','дыбысты бейнелеу үшін'],'«Әй» адамның назарын аудару үшін айтылған.'],
  ['odag','Одағайдан кейін қандай тыныс белгісі қойылады?','үтір немесе леп белгісі',['қос нүкте','тырнақша','сызықша'],'Мысалы: «Ойбай, жаңбыр жауды!»'],
  ['elik','Еліктеу сөздер неге еліктеп жасалады?','дыбысқа, қимылға, көрініске',['тек сандарға','тек адам есіміне','тек шылауға'],'Табиғат дыбысын, қимылды, көріністі бейнелейді.'],
  ['elik','«Тарс, гүрс, сылдыр» қандай еліктеу сөздер?','дыбысқа еліктеу',['қимылға еліктеу','көрініске еліктеу','санға еліктеу'],'Бұлар дыбысты бейнелейді.'],
+ ['elik','«Жұлдыздар жылт-жылт етті» сөйлеміндегі «жылт-жылт» нені бейнелейді?','қайталанған жарқылды',['қатты дауысты','жұлдыздардың санын','оқиғаның мезгілін'],'«Жылт-жылт» көзге көрінетін қайталанған жарқылды бейнелейді.'],
  ['modal','«Мүмкін, әрине, сірә» қай сөз табы?','модаль сөздер',['шылау','одағай','үстеу'],'Сөйлеушінің көзқарасын білдіреді.'],
- ['modal','Модаль сөз нені білдіреді?','сөйлеушінің ойға көзқарасын (сенім, күдік, болжам)',['заттың санын','қимыл мен іс-әрекетті','дыбысқа еліктеуді'],'Модаль сөз сөйлем мүшесі емес.']
+ ['modal','Модаль сөз нені білдіреді?','сөйлеушінің ойға көзқарасын (сенім, күдік, болжам)',['заттың санын','қимыл мен іс-әрекетті','дыбысқа еліктеуді'],'Модаль сөз сөйлем мүшесі емес.'],
+ ['modal','«Бәлкім, бұл белгі басқа планетадан келген шығар» дегенде «бәлкім» нені білдіреді?','болжам',['нақты сенім','қуаныш','әрекеттің мезгілін'],'«Бәлкім» сөйлеушінің болжамын білдіреді.']
 ];
 
 /* ============ КӨМЕКШІ ============ */
@@ -612,8 +688,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const KEY='soz-taptary-v1';
-let store={stats:{},exams:[]};
-try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);store.stats=o.stats||{};store.exams=o.exams||[]}}catch(e){}
+let store={stats:{},exams:[],missions:{}};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);store.stats=o.stats||{};store.exams=o.exams||[];store.missions=o.missions||{}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 function rec(c,ok){const s=store.stats[c]||(store.stats[c]={c:0,t:0});s.t++;if(ok)s.c++;save();hstat()}
 const LET=['A','B','C','D'];
@@ -658,88 +734,16 @@ const EXPLANATIONS={
 const markExample=sentence=>esc(sentence).replace(/\[\[(.+?)\]\]/,'<mark>$1</mark>');
 const exampleWord=sentence=>sentence.match(/\[\[(.+?)\]\]/)[1];
 
-function comparisonTable(){
-  const rows=CLASSES.map(c=>{
-    const [meaning,sentence,reason]=EXPLANATIONS[c.id];
-    return `<tr>
-      <th scope="row" style="--h:${c.h}"><a href="#cls-${c.id}" data-jump="${c.id}" class="tag">${c.name}</a></th>
-      <td>${meaning}</td><td>${c.q}</td><td>${markExample(sentence)}</td><td>${reason}</td>
-    </tr>`;
-  }).join('');
-  return `<h3 class="decode" id="comparison-title" tabindex="-1">Сөз таптарын кестемен түсіндіру</h3>
-    <p class="mobile-table-tip">Кестенің барлық бағанын көру үшін оны көлденең сырғытыңыз.</p>
-    <div class="table-scroll decode" tabindex="0" role="region" aria-labelledby="comparison-title" style="margin-top:12px">
-      <table aria-labelledby="comparison-title">
-        <thead><tr>
-          <th scope="col">Сөз табы</th><th scope="col">Мағынасы</th><th scope="col">Сұрағы</th>
-          <th scope="col">Сөйлемдегі мысал</th><th scope="col">Қалай танимыз?</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>`;
-}
-
-/* ============ ТЕОРИЯ ============ */
-function renderTheory(){
+function planetTheory(topic){
   const sep=[['Атау','кім? не?','бала, кітап'],['Ілік','кімнің? ненің?','баланың, кітаптың'],['Барыс','кімге? неге?','балаға, кітапқа'],['Табыс','кімді? нені?','баланы, кітапты'],['Жатыс','кімде? неде?','балада, кітапта'],['Шығыс','кімнен? неден?','баладан, кітаптан'],['Көмектес','кіммен? немен?','баламен, кітаппен']];
-  let h='<h2 class="sec-title">Сөз таптары теориясы</h2><p class="lead">Қазақ тілінде сөздер мағынасына, сұрағына және сөйлемдегі қызметіне қарай топқа бөлінеді. Алдымен жалпы кестені оқып, содан кейін әр сөз табын жеке қараңыз.</p>';
-  h+=comparisonTable();
-  h+='<div class="intro-grid"><div class="card"><h3>Сөз табын қалай анықтаймыз?</h3><ol class="steps"><li>Сөзге сұрақ қойыңыз: кім? не? қандай? қанша? не істеді? қалай?</li><li>Сұрақ қойылмаса, сөз көмекші: шылау, одағай немесе модаль сөз.</li><li>Сезім білдірсе — одағай. Ойға көзқарасты білдірсе — модаль сөз.</li><li>Дыбысқа, қимылға еліктесе — еліктеу сөз.</li><li>Басқа сөздің орнына жүрсе — есімдік.</li><li>Сөйлемдегі қызметін тексеріңіз.</li></ol></div>';
-  h+='<div class="card"><h3>Шатастыратын жағдайлар</h3><ol class="steps"><li><b>мен</b>: «<i>Мен</i> барамын» — есімдік; «Анам <i>мен</i> әкем» — шылау.</li><li><b>жақсы</b>: «жақсы оқушы» — сын есім; «жақсы оқиды» — үстеу.</li><li><b>да/де</b>: сөйлемдегі мағынасына қарап жалғаулық немесе демеулік болады.</li><li><b>бір</b>: «бір кітап» — сан есім; «бір-екі» — болжалдық сан.</li><li><b>оқу</b>: «оқу» етістіктің тұйық түрі болса, «не істеу?» сұрағына жауап береді; зат есім болса, «не?» сұрағына жауап береді.</li></ol></div></div>';
-  h+='<div class="toc" role="navigation" aria-label="Сөз таптары">'+CLASSES.map(c=>'<a href="#cls-'+c.id+'" data-jump="'+c.id+'" style="--h:'+c.h+'"><i></i>'+c.name+'</a>').join('')+'</div>';
-  let grp='';
-  CLASSES.forEach(c=>{
-    if(c.group!==grp){grp=c.group;h+='<div class="group-h">'+grp+'</div>'}
-    h+='<article class="card cls" id="cls-'+c.id+'" style="--h:'+c.h+'"><div class="cls-head"><h3><i></i>'+c.name+'</h3><span class="tag">'+c.q+'</span></div><p class="def">'+c.def+'</p><div class="kinds">';
-    c.kinds.forEach(k=>{h+='<div class="kind"><div><b>'+k[0]+'</b>'+(k[1]?'<small>'+k[1]+'</small>':'')+'</div><div>'+k[2].map(x=>'<span class="chip">'+x+'</span>').join('')+'</div></div>'});
-    h+='</div>';
-    if(c.septik){h+='<div class="table-scroll" style="margin-top:16px"><table><thead><tr><th>Септік</th><th>Сұрағы</th><th>Мысал</th></tr></thead><tbody>'+sep.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table></div>'}
-    h+='<div class="note">'+c.note+'</div><div class="cls-foot"><button class="btn" data-train="'+c.id+'">Осы тақырыпты жаттықтыру</button></div></article>';
-  });
-  $('#v-theory').innerHTML=h;
-}
-
-/* ============ ЖАТТЫҒУ ============ */
-let P=null,pickCls='all';
-function qBlock(q,i,n){
-  return '<div class="qcard card"><div class="qhead"><span>Сұрақ '+(i+1)+' / '+n+'</span><div class="bar"><i style="width:'+((i)/n*100)+'%"></i></div><span class="tag" style="--h:'+BY[q.cls].h+'">'+BY[q.cls].name+'</span></div><div class="qprompt">'+q.prompt+'</div>'+(q.sentence?'<div class="sentence">'+q.sentence+'</div>':'')+'<div class="opts">'+q.opts.map((o,k)=>'<button class="opt" data-k="'+k+'"><span class="k">'+LET[k]+'</span><span>'+esc(o.t)+'</span></button>').join('')+'</div><div id="fb"></div></div>';
-}
-function practiceSetup(){
-  P=null;
-  const v=$('#v-practice');
-  v.innerHTML='<h2 class="sec-title">Жаттығу</h2><p class="lead">Әр жауаптан кейін дұрыс жауап пен түсіндірме көрсетіледі. Сұрақтар кездейсоқ таңдалады және әр бастағанда өзгереді.</p><div class="setup card"><div><b>Тақырыпты таңдаңыз</b><div class="pick" id="pick" style="margin-top:10px"></div></div><div><button class="btn" id="startP">10 сұрақпен бастау</button></div></div>';
-  const pk=$('#pick');
-  const opts=[{id:'all',name:'Барлығы (аралас)'}].concat(CLASSES);
-  pk.innerHTML=opts.map(o=>'<button data-p="'+o.id+'" aria-pressed="'+(o.id===pickCls)+'">'+o.name+'</button>').join('');
-  pk.onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pickCls=b.dataset.p;$$('#pick button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===pickCls))};
-  $('#startP').onclick=startPractice;
-}
-function startPractice(){
-  let pool=ALL_SRC.filter(s=>pickCls==='all'||srcCls(s)===pickCls);
-  const list=shuffle(pool).slice(0,10).map(build);
-  P={list,i:0,score:0,done:false,wrong:{}};
-  practiceQ();
-}
-function practiceQ(){
-  const q=P.list[P.i],v=$('#v-practice');
-  v.innerHTML='<h2 class="sec-title">Жаттығу</h2>'+qBlock(q,P.i,P.list.length);
-  v.querySelector('.opts').onclick=e=>{
-    const b=e.target.closest('.opt');if(!b||P.done)return;
-    P.done=true;const k=+b.dataset.k,ok=q.opts[k].ok;
-    if(ok)P.score++;else P.wrong[q.cls]=(P.wrong[q.cls]||0)+1;
-    rec(q.cls,ok);
-    v.querySelectorAll('.opts .opt').forEach((x,j)=>{x.disabled=true;if(q.opts[j].ok)x.classList.add('ok');else if(j===k)x.classList.add('no')});
-    $('#fb').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'Дұрыс!':'Қате.')+'</b> '+esc(q.why)+'</div><div class="qfoot"><span></span><button class="btn" id="nextP">'+(P.i+1<P.list.length?'Келесі':'Нәтижені көру')+'</button></div>';
-    $('#nextP').onclick=()=>{P.done=false;P.i++;P.i<P.list.length?practiceQ():practiceEnd()};
-    $('#nextP').focus();
-  };
-}
-function practiceEnd(){
-  const n=P.list.length,weak=Object.keys(P.wrong);
-  $('#v-practice').innerHTML='<h2 class="sec-title">Жаттығу аяқталды</h2><div class="card" style="margin-top:16px"><div class="score"><div class="big">'+P.score+'<small> / '+n+'</small></div><p>'+(P.score===n?'Тамаша, барлығы дұрыс!':P.score>=n*0.7?'Жақсы нәтиже. Қателерді қайталаңыз.':'Теорияны қайта оқып, тағы бір рет көріңіз.')+'</p></div>'+
-   (weak.length?'<p style="margin-top:16px"><b>Қайталауға:</b> '+weak.map(c=>'<span class="tag" style="--h:'+BY[c].h+';margin-right:6px">'+BY[c].name+'</span>').join('')+'</p>':'')+
-   '<div class="qfoot" style="justify-content:flex-start"><button class="btn" id="againP">Тағы жаттығу</button><button class="btn alt" id="toTh">Теорияға өту</button></div></div>';
-  $('#againP').onclick=startPractice;$('#toTh').onclick=()=>go('theory');
+  const kinds=topic.kinds.map(([name,description,examples])=>
+    '<div class="kind"><div><b>'+esc(name)+'</b><small>'+esc(description)+'</small></div><div>'+
+    examples.map(example=>'<span class="chip">'+esc(example)+'</span>').join('')+'</div></div>'
+  ).join('');
+  const cases=topic.septik ? '<h3>Септік жалғаулары</h3><div class="table-scroll"><table><thead><tr><th>Септік</th><th>Сұрағы</th><th>Мысал</th></tr></thead><tbody>'+
+    sep.map(([name,question,example])=>'<tr><th scope="row">'+name+'</th><td>'+question+'</td><td>'+example+'</td></tr>').join('')+'</tbody></table></div>' : '';
+  return '<h3>Түрлері мен мысалдары</h3><div class="kinds">'+kinds+'</div>'+cases+
+    '<p class="note">'+esc(topic.note)+'</p>';
 }
 
 /* ============ ЕМТИХАН ============ */
@@ -776,14 +780,14 @@ function finishExam(){
   let ok=0;E.list.forEach((q,k)=>{const a=E.ans[k],r=a!==null&&q.opts[a].ok;if(r)ok++;rec(q.cls,r)});
   const score=ok*5;store.exams.push({score,date:new Date().toISOString().slice(0,10)});store.exams=store.exams.slice(-20);save();hstat();
   const msg=score===100?'Тамаша! Толық ұпай: 100/100.':score>=90?'Өте жақсы нәтиже.':score>=75?'Жақсы. Қателермен жұмыс істеңіз.':score>=50?'Қанағаттанарлық. Теорияны қайталаңыз.':'Теорияны қайта оқып шығыңыз.';
-  let h='<h2 class="sec-title">Емтихан нәтижесі</h2><div class="card" style="margin-top:16px"><div class="score"><div class="big">'+score+'<small> / 100</small></div><div><p><b>'+msg+'</b></p><p style="color:var(--muted)">Дұрыс жауап: '+ok+' / '+E.list.length+'. Қалған уақыт: '+fmt(Math.max(E.left,0))+'.</p></div></div><div class="qfoot" style="justify-content:flex-start"><button class="btn" id="againE">Қайта тапсыру</button><button class="btn alt" id="toTh2">Теорияға өту</button></div></div><h3 style="margin-top:28px">Жауаптарды талдау</h3><div class="review">';
+  let h='<h2 class="sec-title">Емтихан нәтижесі</h2><div class="card" style="margin-top:16px"><div class="score"><div class="big">'+score+'<small> / 100</small></div><div><p><b>'+msg+'</b></p><p style="color:var(--muted)">Дұрыс жауап: '+ok+' / '+E.list.length+'. Қалған уақыт: '+fmt(Math.max(E.left,0))+'.</p></div></div><div class="qfoot" style="justify-content:flex-start"><button class="btn" id="againE">Қайта тапсыру</button><button class="btn alt" id="toTh2">Планеталарға өту</button></div></div><h3 style="margin-top:28px">Жауаптарды талдау</h3><div class="review">';
   E.list.forEach((q,k)=>{
     const a=E.ans[k],r=a!==null&&q.opts[a].ok,right=q.opts.find(o=>o.ok).t;
     h+='<div class="rv '+(r?'ok':'no')+'"><p class="rq">'+(k+1)+'. '+q.prompt+'</p>'+(q.sentence?'<div class="sentence">'+q.sentence+'</div>':'')+'<p>Сіздің жауабыңыз: '+(a===null?'<i>жауап берілмеген</i>':esc(q.opts[a].t))+'</p>'+(r?'':'<p>Дұрыс жауап: <b>'+esc(right)+'</b></p>')+'<p style="color:var(--muted)">'+esc(q.why)+'</p></div>';
   });
   h+='</div>';
   $('#v-exam').innerHTML=h;
-  $('#againE').onclick=startExam;$('#toTh2').onclick=()=>go('theory');
+  $('#againE').onclick=startExam;$('#toTh2').onclick=()=>go('space');
   if(!$('#v-exam').hidden)window.scrollTo(0,0);
 }
 
@@ -798,7 +802,7 @@ function renderProgress(){
   });
   h+='</div><div class="card"><h3>Емтихан нәтижелері</h3>'+(store.exams.length?'<div class="hist">'+store.exams.slice().reverse().slice(0,10).map(e=>'<span><b>'+e.score+'</b>/100 · '+e.date+'</span>').join('')+'</div>':'<p class="lead" style="margin-top:8px">Әлі емтихан тапсырылмаған.</p>')+'</div><div class="card"><p>Барлығы жауап берілген сұрақ: <b>'+t+'</b>, дұрыс: <b>'+c+'</b>.</p><div class="qfoot" style="justify-content:flex-start"><button class="btn alt" id="resetP">'+(resetArm?'Иә, барлығын өшіру':'Прогресті өшіру')+'</button></div></div></div>';
   $('#v-progress').innerHTML=h;
-  $('#resetP').onclick=()=>{if(!resetArm){resetArm=true;renderProgress();return}resetArm=false;store={stats:{},exams:[]};save();hstat();renderProgress()};
+  $('#resetP').onclick=()=>{if(!resetArm){resetArm=true;renderProgress();return}resetArm=false;store={stats:{},exams:[],missions:{}};save();hstat();renderProgress()};
 }
 
 /* ============ ҚЫСҚА МЕРЗІМДІ ЖОСПАР ============ */
@@ -917,22 +921,33 @@ planForm.addEventListener('submit',e=>{
 $('#plan-print').addEventListener('click',()=>window.print());
 
 /* ============ НАВИГАЦИЯ ============ */
-const VIEWS=['theory','practice','exam','progress','plan'];
-function go(v){location.hash=v;show(v)}
-function show(v){
-  if(!VIEWS.includes(v))v='theory';
-  const changed=$('#v-'+v).hidden;
-  VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
-  $$('.tab').forEach(t=>{
-    const active=t.dataset.v===v;
-    t.setAttribute('aria-selected',String(active));
-    t.tabIndex=active?0:-1;
-    if(active)t.parentElement.scrollLeft=Math.max(0,t.offsetLeft-t.parentElement.clientWidth+t.offsetWidth+16);
+const VIEWS=['space','exam','progress','plan','ai'];
+let activeRoute;
+function go(route){
+  if(location.hash.slice(1)!==route)location.hash=route;
+  show(route);
+}
+function show(route){
+  const planetId=/^(?:planet|cls)-([a-z]+)$/.exec(route)?.[1];
+  const planet=planetId ? BY[planetId] : null;
+  const v=VIEWS.includes(route)?route:'space';
+  const nextRoute=planet?'planet-'+planet.id:v;
+  if(nextRoute===activeRoute)return;
+  activeRoute=nextRoute;
+  VIEWS.forEach(name=>{$('#v-'+name).hidden=name!==v});
+  $$('.tab').forEach(tab=>{
+    const active=tab.dataset.v===v;
+    tab.setAttribute('aria-selected',String(active));
+    tab.tabIndex=active?0:-1;
+    if(active)tab.parentElement.scrollLeft=Math.max(0,tab.offsetLeft-tab.parentElement.clientWidth+tab.offsetWidth+16);
   });
-  if(v==='practice'&&!P)practiceSetup();
+  if(v==='space'){
+    if(planet)showPlanet(planet);
+    else renderSpace();
+  }
   if(v==='exam'&&!E)examIntro();
   if(v==='progress'){resetArm=false;renderProgress()}
-  if(changed&&v!=='theory')window.scrollTo(0,0);
+  window.scrollTo(0,0);
 }
 const tabs=$$('.tab');
 tabs.forEach((tab,index)=>{
@@ -956,24 +971,265 @@ $('#open-plan').onclick=()=>{
   $('#v-plan').scrollIntoView({block:'start'});
   $('#plan-topic').focus({preventScroll:true});
 };
-$('#open-comparison').onclick=()=>{
-  go('theory');
-  $('#comparison-title').scrollIntoView({block:'start'});
-  $('#comparison-title').focus({preventScroll:true});
-};
-document.addEventListener('click',e=>{
-  const j=e.target.closest('[data-jump]');
-  if(j){e.preventDefault();const el=document.getElementById('cls-'+j.dataset.jump);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.tabIndex=-1;el.focus({preventScroll:true})}return}
-  const tr=e.target.closest('[data-train]');
-  if(tr){pickCls=tr.dataset.train;P=null;go('practice');practiceSetup();startPractice()}
-});
 document.addEventListener('keydown',e=>{
   const k=['1','2','3','4'].indexOf(e.key);if(k<0)return;
   if(e.target.closest('input,textarea,select,[contenteditable]'))return;
   const b=$$('.view:not([hidden]) .opts .opt')[k];if(b&&!b.disabled)b.click();
 });
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-renderTheory();hstat();show(location.hash.slice(1)||'theory');
+const PLANET_GUARDS={
+  zat:['🪨','Тас сақшысы'],sin:['🦎','Түс өзгерткіш'],san:['🤖','Сан роботы'],
+  esim:['👻','Көлеңке'],est:['👾','Қимыл құбыжығы'],ust:['🛸','Ғарыш ұшқышы'],
+  shy:['🕷️','Тор тоқушы'],odag:['👽','Жаңғырық'],elik:['🐙','Дыбыс егізі'],
+  modal:['🔮','Болжаушы']
+};
+const MISSION_LENGTH=8, MISSION_TARGET=6;
+const MISSION_SHIELD=MISSION_LENGTH-MISSION_TARGET+1;
+function missionQuestions(topic){
+  const [recognition,...context]=shuffle(CTX.filter(src=>src.c===topic.id));
+  const otherTopics=shuffle(CLASSES.filter(item=>item.id!==topic.id)).slice(0,3);
+  const options=otherTopics.map(item=>shuffle(CTX.filter(src=>src.c===item.id))[0]);
+  const identify={
+    prompt:'Қай сөйлемде белгіленген сөз «'+topic.name.toLowerCase()+'» тобына жатады?',
+    opts:shuffle([recognition,...options]).map(src=>({
+      t:src.s.replace(/\[\[(.+?)\]\]/u,'«$1»'),
+      ok:src===recognition
+    })),
+    why:build(recognition).why
+  };
+  const theory=shuffle(TH.filter(src=>srcCls(src)===topic.id)).slice(0,3);
+  return shuffle([identify,...context.slice(0,MISSION_LENGTH-1-theory.length).map(build),...theory.map(build)]);
+}
+const space=$('#v-space');
+let mission=null;
+$('#open-plan').insertAdjacentHTML('afterend','<button type="button" class="btn alt" id="open-space">Ғарыш миссиясы</button>');
+$('#open-space').onclick=()=>go('space');
+function renderSpace(focus=false){
+  const completed=CLASSES.filter(topic=>store.missions[topic.id]>0).length;
+  space.innerHTML='<header class="card space-head"><h2 class="sec-title" tabindex="-1">Ғарыш миссиясы</h2><p class="lead">Планетаны таңда, ережені оқы да, ғарышкермен бірге қарсыласқа шық.</p><p class="space-count">'+completed+' / '+CLASSES.length+' планета өтті</p>'+missionBoardButton()+'</header><div class="space-map">'+CLASSES.map(topic=>
+    '<button type="button" class="planet" data-planet="'+topic.id+'"><span class="planet-orb" aria-hidden="true" style="--h:'+topic.h+'"></span><strong>'+topic.name+'</strong><small>'+(store.missions[topic.id]>0?'✓ Өтті':'Миссияны ашу')+'</small></button>'
+  ).join('')+'</div>';
+  space.querySelectorAll('[data-planet]').forEach(button=>button.onclick=()=>go('planet-'+button.dataset.planet));
+  if(focus)space.querySelector('h2').focus();
+}
+function missionBoardButton(){
+  return document.fullscreenEnabled?'<button type="button" class="btn alt" id="space-board">'+(document.fullscreenElement===space?'Толық экраннан шығу':'Тақтада толық экран')+'</button>':'';
+}
+function missionHeading(title){
+  return '<div class="mission-controls"><button type="button" class="btn alt" id="space-back">Планеталарға оралу</button>'+missionBoardButton()+'</div><h2 class="sec-title" tabindex="-1">'+title+'</h2>';
+}
+space.addEventListener('click',async event=>{
+  if(event.target.id!=='space-board')return;
+  try{
+    if(document.fullscreenElement===space)await document.exitFullscreen();
+    else await space.requestFullscreen();
+  }catch{
+    if(event.target.isConnected)event.target.textContent='Толық экран қолжетімсіз';
+  }
+});
+document.addEventListener('fullscreenchange',()=>{
+  const button=$('#space-board');
+  if(button)button.textContent=document.fullscreenElement===space?'Толық экраннан шығу':'Тақтада толық экран';
+});
+async function playMissionShot(arena,correct){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!arena.animate)return;
+  const avatars=[...arena.querySelectorAll('.mission-avatar')];
+  const [shooter,target]=correct?avatars:[...avatars].reverse();
+  const frame=arena.getBoundingClientRect();
+  const from=shooter.getBoundingClientRect(), to=target.getBoundingClientRect();
+  const dx=to.left+to.width/2-from.left-from.width/2;
+  const bolt=document.createElement('span');
+  bolt.className=correct?'mission-bolt':'mission-bolt alien';
+  bolt.setAttribute('aria-hidden','true');
+  bolt.style.left=(from.left+from.width/2-frame.left-16)+'px';
+  bolt.style.top=(from.top+from.height/2-frame.top-4)+'px';
+  arena.append(bolt);
+  shooter.animate([{scale:1},{scale:1.16},{scale:1}],{duration:300});
+  try{
+    await bolt.animate([{transform:'translateX(0) scale(.5)'},{transform:'translateX('+dx+'px) scale(1)'}],{duration:380,easing:'ease-in',fill:'forwards'}).finished;
+    if(arena.isConnected){
+      await target.animate([{filter:'brightness(1)'},{filter:'brightness(2.4)',scale:.85},{filter:'brightness(1)'}],{duration:180}).finished;
+    }
+  }finally{bolt.remove()}
+}
+function showPlanet(topic){
+  mission=null;
+  const [avatar,guard]=PLANET_GUARDS[topic.id];
+  const [,example,explanation]=EXPLANATIONS[topic.id];
+  space.innerHTML='<article class="card mission-card">'+missionHeading(topic.name+' планетасы')+
+    '<p>'+topic.def+'</p><p><b>Сұрағы</b> '+topic.q+'</p><p class="sentence">'+markExample(example)+'</p><p>'+explanation+'</p>'+planetTheory(topic)+
+    '<p><span aria-hidden="true">'+avatar+'</span> Қарсылас — '+guard+'. Жеңу үшін '+MISSION_LENGTH+' сұрақтан кемінде '+MISSION_TARGET+' дұрыс жауап жина.</p>'+
+    '<button class="btn" type="button" id="space-start">Сайысты бастау</button></article>';
+  $('#space-back').onclick=()=>{go('space');space.querySelector('h2').focus()};
+  $('#space-start').onclick=()=>{
+    mission={topic,questions:missionQuestions(topic),index:0,score:0};
+    showMissionQuestion();
+  };
+  space.querySelector('h2').focus();
+}
+function showMissionQuestion(){
+  const {topic,questions,index,score}=mission, q=questions[index];
+  const [avatar,guard]=PLANET_GUARDS[topic.id];
+  const mistakes=index-score;
+  space.innerHTML='<article class="card mission-card">'+missionHeading(topic.name+' · сайыс')+
+    '<div class="mission-arena"><div class="mission-player"><span class="mission-avatar" aria-hidden="true">🧑‍🚀</span><b>Ғарышкер</b><progress id="space-shield" aria-label="Ғарышкер қалқаны" max="'+MISSION_SHIELD+'" value="'+Math.max(0,MISSION_SHIELD-mistakes)+'"></progress></div>'+
+    '<div class="mission-player"><span class="mission-avatar mission-alien" aria-hidden="true">'+avatar+'</span><b>'+guard+'</b><progress id="space-guard" aria-label="Қарсыластың қалқаны" max="'+MISSION_TARGET+'" value="'+Math.max(0,MISSION_TARGET-score)+'"></progress></div></div>'+
+    '<p><b>'+(index+1)+' / '+questions.length+'</b> · '+esc(q.prompt)+'</p>'+(q.sentence?'<p class="sentence">'+q.sentence+'</p>':'')+
+    '<div class="mission-options">'+q.opts.map((option,i)=>'<button type="button" class="btn alt" data-answer="'+i+'">'+esc(option.t)+'</button>').join('')+'</div>'+
+    '<p id="space-feedback" role="status"></p><button class="btn" type="button" id="space-next" hidden>'+(index+1===questions.length?'Нәтижені көру':'Келесі сұрақ')+'</button></article>';
+  $('#space-back').onclick=()=>{go('space');space.querySelector('h2').focus()};
+  const options=[...space.querySelectorAll('[data-answer]')], next=$('#space-next');
+  const arena=space.querySelector('.mission-arena');
+  options.forEach((button,i)=>button.onclick=async ()=>{
+    if(button.disabled)return;
+    const correct=q.opts[i].ok;
+    if(correct)mission.score++;
+    rec(topic.id,correct);
+    options.forEach((option,n)=>{
+      option.disabled=true;
+      if(q.opts[n].ok)option.classList.add('mission-right');
+      else if(n===i)option.classList.add('mission-wrong');
+    });
+    try{await playMissionShot(arena,correct)}catch{}
+    if(!arena.isConnected||space.hidden)return;
+    $('#space-shield').value=Math.max(0,MISSION_SHIELD-(index+1-mission.score));
+    $('#space-guard').value=Math.max(0,MISSION_TARGET-mission.score);
+    $('#space-feedback').textContent=(correct?'Дұрыс! ':'Қате. ')+q.why;
+    next.hidden=false;
+    next.focus();
+  });
+  next.onclick=()=>{
+    mission.index++;
+    if(mission.index<questions.length)showMissionQuestion();
+    else showMissionResult();
+  };
+  space.querySelector('h2').focus();
+}
+function showMissionResult(){
+  const {topic,score,questions}=mission, passed=score>=MISSION_TARGET;
+  if(passed){
+    store.missions[topic.id]=Math.max(store.missions[topic.id]||0,score);
+    save();
+  }
+  space.innerHTML='<article class="card mission-card">'+missionHeading(passed?'Миссия орындалды!':'Миссияны қайталап көр')+
+    '<p><b>'+score+' / '+questions.length+'</b> дұрыс жауап.</p>'+
+    '<p>'+(passed?'Ғарышкер жеңді. Келесі планетаны таңдауға болады.':'Ережеге қайта қарап, сайысты тағы бір рет баста.')+'</p>'+
+    '<button class="btn" type="button" id="space-again">Ережеге оралу</button></article>';
+  $('#space-back').onclick=()=>{go('space');space.querySelector('h2').focus()};
+  $('#space-again').onclick=()=>showPlanet(topic);
+  space.querySelector('h2').focus();
+}
+const aiTopic=$('#ai-topic');
+for(const topic of CLASSES){
+  const option=document.createElement('option');
+  option.value=topic.id;option.textContent=topic.name;aiTopic.append(option);
+}
+const aiLog=$('#ai-log'),aiStatus=$('#ai-status'),aiForm=$('#ai-form'),aiQuestion=$('#ai-question');
+const aiOnline=$('#v-ai').dataset.online==='true';
+const aiHistory=[];
+function addAiMessage(author,message,mine=false){
+  const entry=document.createElement('div'),label=document.createElement('strong'),body=document.createElement('p');
+  entry.className='ai-message'+(mine?' mine':'');
+  label.textContent=author;body.textContent=message;entry.append(label,body);aiLog.append(entry);
+  aiLog.scrollTop=aiLog.scrollHeight;
+}
+const AI_WORDS={
+  zat:'қар жаңбыр күн оқушы оқушылар бала балалар кітап мектеп ауыл дала жел құстар гүл',
+  sin:'ақ қара қызыл жасыл әдемі биік үлкен кіші суық жылы',
+  san:'бір екі үш төрт бес алты жеті сегіз тоғыз он',
+  esim:'біз сен сіз ол олар мен',
+  est:'жауды келді барды оқыды оқыдым жазды ұшты өсті соқты',
+  ust:'бүгін кеше ертең қазір таңертең баяу тез'
+};
+const aiWordClasses=new Map();
+function recordAiWord(word,topic){
+  const normalized=word.toLocaleLowerCase('kk');
+  const classes=aiWordClasses.get(normalized)||new Set();
+  classes.add(topic);
+  aiWordClasses.set(normalized,classes);
+}
+for(const [topic,words] of Object.entries(AI_WORDS)){
+  for(const word of words.split(' '))recordAiWord(word,topic);
+}
+for(const example of CTX){
+  const word=example.s?.match(/\[\[(.+?)\]\]/u)?.[1];
+  if(word&&/^\p{L}+$/u.test(word))recordAiWord(word,example.c);
+}
+function preparedAiReply(query){
+  const text=query.toLocaleLowerCase('kk').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const topic=CLASSES.find(item=>text===item.name.toLocaleLowerCase('kk')||text===item.name.toLocaleLowerCase('kk')+' деген не');
+  if(topic)return {answer:topic.def+' Сұрағы: '+topic.q,complete:true};
+  const requested=text.match(/^(.+?) (?:деген )?сөйлем(?:ін(?:дегі|де)?|ді|дегі|де)? (?:қандай сөз таптар[ыі](?: бар)?(?: талдап берші)?|сөз таптарын (?:ата(?:шы)?|талда(?:шы)?)|талда(?:шы)?|талдап бер(?:ші)?)$/u);
+  if((requested?.[1]||text)==='мен компьютер қостым'){
+    return {answer:'«Мен» — жіктеу есімдігі.\n«Компьютер» — зат есім.\n«Қостым» — жедел өткен шақтағы етістік.',complete:true};
+  }
+  const words=(requested?.[1]||text).split(/\s+/u);
+  if(words.length<2||words.length>16||(!requested&&!words.every(word=>aiWordClasses.get(word)?.size===1)))return null;
+  const unknown=[],analysis=[];
+  for(const word of words){
+    const classes=aiWordClasses.get(word);
+    if(classes?.size!==1){unknown.push(word);continue}
+    analysis.push('«'+word+'» — '+BY[[...classes][0]].name.toLocaleLowerCase('kk')+'.');
+  }
+  if(!analysis.length)return null;
+  const notes={
+    'бүгін қар жауды':'«Бүгін» қашан жауғанын, «қар» не жауғанын, «жауды» қимылды білдіреді.',
+    'үш оқушы келді':'«Үш» — неше? «Оқушы» — кім? «Келді» — не істеді?'
+  };
+  const note=notes[words.join(' ')];
+  if(note)analysis.push(note);
+  if(unknown.length)analysis.push('Дайын режимде анықтай алмадым: '+unknown.join(', ')+'.');
+  return {answer:analysis.join('\n'),complete:!unknown.length};
+}
+function showPrepared(message){
+  addAiMessage('Дайын жауап',message);
+  aiStatus.textContent='';
+}
+$('#ai-rule').onclick=()=>{
+  const topic=CLASSES.find(item=>item.id===aiTopic.value);
+  showPrepared(topic.def+' Сұрағы: '+topic.q);
+};
+$('#ai-example').onclick=()=>{
+  const topic=CLASSES.find(item=>item.id===aiTopic.value);
+  showPrepared(topic.name+': «'+topic.kinds[0][2][0]+'». '+topic.kinds[0][1]+'.');
+};
+$('#ai-compare').onclick=()=>showPrepared('«Мен келдім» сөйлемінде «мен» — есімдік. «Анам мен әкем келді» сөйлемінде «мен» — жалғаулық шылау.');
+addAiMessage('AI көмекші','Мысалы, «Үш оқушы келді» сөйлеміндегі сөз таптарын сұрап көр.');
+if(!aiOnline)aiStatus.textContent='Дайын көмек режимі. Еркін сұрақтарға Gemini қосылғанда жауап беріледі.';
+aiForm.onsubmit=async event=>{
+  event.preventDefault();
+  const query=aiQuestion.value.trim();
+  const submit=aiForm.querySelector('button[type="submit"]');
+  if(!query||submit.disabled)return;
+  addAiMessage('Сен',query,true);
+  aiQuestion.value='';
+  const prepared=preparedAiReply(query);
+  if(!aiOnline||!navigator.onLine){
+    if(prepared){showPrepared(prepared.answer);return}
+    aiStatus.textContent='Бұл сұраққа дайын жауап жоқ. Сөз табын таңдап, ереже немесе мысал батырмасын бас.';
+    return;
+  }
+  submit.disabled=true;
+  aiStatus.textContent='Жауап дайындалып жатыр…';
+  try{
+    const messages=[...aiHistory.slice(-6),{role:'user',content:query}];
+    const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages}),signal:AbortSignal.timeout(25000)});
+    const result=await response.json();
+    if(!response.ok||typeof result.answer!=='string'||!result.answer.trim()){
+      if(prepared){showPrepared(prepared.answer);return}
+      aiStatus.textContent=result.error||'AI көмекші қазір жауап бере алмады. Дайын көмекті қолдана аласың.';
+      return;
+    }
+    aiHistory.push({role:'user',content:query},{role:'assistant',content:result.answer.slice(0,2000)});
+    if(aiHistory.length>6)aiHistory.splice(0,aiHistory.length-6);
+    addAiMessage('AI көмекші',result.answer);
+    aiStatus.textContent='';
+  }catch{
+    if(prepared){showPrepared(prepared.answer);return}
+    aiStatus.textContent='AI көмекшіге қосылу мүмкін болмады. Дайын көмекті қолдана аласың.';
+  }finally{submit.disabled=false}
+};
+hstat();show(location.hash.slice(1)||'space');
 </script>
 
 </body>
