@@ -82,6 +82,10 @@ createServer(async (req, res) => {
         })
       });
       if (response.status === 429) return json(429, { error: 'Gemini сұрау шегіне жетті. Кейінірек қайталап көр.' });
+      if ([401, 403].includes(response.status)) {
+        console.warn('Gemini credentials rejected', response.status);
+        return json(502, { error: 'Gemini қосылымын тексеру керек. Әзірге дайын көмекті қолдана аласың.' });
+      }
       if (response.ok) {
         const result = await response.json();
         const answer = result.choices?.[0]?.message?.content?.trim();

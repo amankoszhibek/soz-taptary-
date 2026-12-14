@@ -363,6 +363,33 @@ main{padding-block:36px 64px}
 .mission-controls{display:flex;flex-wrap:wrap;gap:8px}
 .mission-knowledge{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
 .mission-knowledge li{border:1px solid var(--sky);border-radius:20px;padding:4px 12px}
+.astronaut-profile{display:grid;grid-template-columns:minmax(170px,260px) minmax(0,1fr);gap:clamp(12px,4vw,36px);align-items:center;margin:18px 0}
+.astronaut-display{display:grid;place-items:center;min-height:270px;border:1px solid var(--sky);border-radius:18px;background:radial-gradient(ellipse at 50% 87%,#274d67,transparent 55%),#0b182b}
+.astronaut-model{position:relative;width:178px;height:242px;filter:drop-shadow(0 10px 8px #050b16);--suit:#dbe6ee;--trim:#647b91;--visor:#82d4df}
+.astronaut-model[data-armored]{--suit:#89bcdc;--trim:#173953}
+.astronaut-model[data-elite]{--suit:#a99df3;--trim:#332d6f;--visor:#ffc971}
+.astronaut-model span{position:absolute;display:block;box-sizing:border-box}
+.astro-torso,.astro-helmet,.astro-arm,.astro-leg,.astro-boot{background:linear-gradient(105deg,var(--suit) 50%,var(--trim));border:2px solid #a0b6c9}
+.astro-helmet{z-index:3;left:49px;top:9px;width:72px;height:72px;border-radius:45% 45% 38% 38%}
+.astro-visor{z-index:4;left:57px;top:25px;width:56px;height:36px;border-radius:40%;background:linear-gradient(143deg,var(--visor),#152a48 75%);border:2px solid #172942}
+.astro-torso{z-index:2;left:51px;top:75px;width:68px;height:81px;border-radius:19px 19px 13px 13px}
+.astro-arm{left:34px;top:81px;width:25px;height:73px;border-radius:15px;transform:rotate(13deg)}
+.astro-arm.right{left:112px;transform:rotate(-13deg)}
+.astro-leg{left:52px;top:145px;width:31px;height:76px;border-radius:12px;transform:rotate(5deg)}
+.astro-leg.right{left:88px;transform:rotate(-5deg)}
+.astro-boot{left:44px;top:211px;width:40px;height:23px;border-radius:13px 8px 7px 7px}
+.astro-boot.right{left:88px}
+.astro-gear{z-index:5;background:#48dae7;border:1px solid #e2faff;border-radius:5px;box-shadow:0 0 8px #36ccd986}
+.astro-gear.radio{left:45px;top:12px;width:6px;height:30px}
+.astro-gear.boots{left:46px;top:217px;width:75px;height:7px;background:linear-gradient(90deg,#48dae7 46%,transparent 46% 57%,#48dae7 57%);border:0}
+.astro-gear.pack{z-index:0;left:36px;top:76px;width:100px;height:66px;background:#785cd6}
+.astro-gear.badge{left:70px;top:93px;width:28px;height:15px}
+.astro-gear.blaster{left:119px;top:120px;width:53px;height:17px;background:linear-gradient(90deg,#5a6a9a 65%,#ffb85c 65%)}
+.astro-gear.shield{left:17px;top:118px;width:33px;height:40px;border-radius:45%;background:#3ce0e842}
+.astro-gear.lamp{left:75px;top:12px;width:20px;height:7px;background:#ffe88b}
+.astro-gear.jet{z-index:0;left:29px;top:126px;width:112px;height:18px;background:linear-gradient(90deg,#ffab5a 20%,transparent 20% 80%,#ffab5a 80%)}
+.astro-gear.emblem{left:79px;top:115px;width:13px;height:13px;transform:rotate(45deg);background:#ffcf72}
+@media(max-width:540px){.astronaut-profile{grid-template-columns:1fr}.astronaut-display{max-width:280px;width:100%;margin:auto}}
 #v-space:fullscreen{box-sizing:border-box;width:100%;max-width:none;overflow:auto;padding:clamp(12px,3vw,40px);background:#0e202e}
 #v-space:fullscreen .mission-card{max-width:1400px;margin:0 auto;font-size:clamp(1rem,2.4vw,1.55rem)}
 #v-space:fullscreen .mission-options button{font-size:inherit}
@@ -1006,10 +1033,23 @@ const space=$('#v-space');
 let mission=null;
 $('#open-plan').insertAdjacentHTML('afterend','<button type="button" class="btn alt" id="open-space">Ғарыш миссиясы</button>');
 $('#open-space').onclick=()=>go('space');
+const ASTRONAUT_GEAR=[
+  ['radio','Байланыс антеннасы'],['boots','Магнитті етік'],['pack','Оттегі арқасөмкесі'],
+  ['badge','Жаңа скафандр'],['blaster','Лазерлі бластер'],['shield','Энергия қалқаны'],
+  ['lamp','Дулыға шамы'],['jet','Реактивті қозғалтқыш'],['emblem','Командир белгісі']
+];
 function missionKnowledge(){
   const learned=CLASSES.filter(topic=>store.missions[topic.id]>0);
-  return '<p><b>Білімі</b> · '+learned.length+' / '+CLASSES.length+' · '+(learned.length+1)+'-деңгей</p>'+
-    (learned.length?'<ul class="mission-knowledge" aria-label="Меңгерген тақырыптар">'+learned.map(topic=>'<li>'+esc(topic.name)+'</li>').join('')+'</ul>':'<p>Әр планетаны алғаш өткенде оның тақырыбы біліміңе қосылады.</p>');
+  const level=learned.length;
+  const equipment=level===CLASSES.length?'Командир скафандры':ASTRONAUT_GEAR[level-1]?.[1]||'Бастапқы скафандр';
+  const suit='<div class="astronaut-display" aria-hidden="true"><div class="astronaut-model"'+(level>=4?' data-armored':'')+(level>=10?' data-elite':'')+'>'+
+    '<span class="astro-helmet"></span><span class="astro-visor"></span><span class="astro-torso"></span>'+
+    '<span class="astro-arm"></span><span class="astro-arm right"></span><span class="astro-leg"></span><span class="astro-leg right"></span>'+
+    '<span class="astro-boot"></span><span class="astro-boot right"></span>'+
+    ASTRONAUT_GEAR.slice(0,level).map(([part])=>'<span class="astro-gear '+part+'"></span>').join('')+'</div></div>';
+  return '<div class="astronaut-profile">'+suit+'<div><p><b>Сен · Ғарышкер</b> · '+level+'-деңгей</p><p>'+equipment+'</p>'+
+    '<p><b>Білімі</b> · '+level+' / '+CLASSES.length+'</p>'+
+    (learned.length?'<ul class="mission-knowledge" aria-label="Меңгерген тақырыптар">'+learned.map(topic=>'<li>'+esc(topic.name)+'</li>').join('')+'</ul>':'<p>Әр планетаны алғаш өткенде жаңа жабдық пен тақырып ашылады.</p>')+'</div></div>';
 }
 function renderSpace(focus=false){
   space.innerHTML='<header class="card space-head"><h2 class="sec-title" tabindex="-1">Ғарыш миссиясы</h2><p class="lead">🧑‍🚀 Сен — ғарышкерсің. Планетаны таңда, ережесін оқы және сайысқа шық.</p>'+missionKnowledge()+missionBoardButton()+'</header><div class="space-map">'+CLASSES.map(topic=>
@@ -1175,7 +1215,7 @@ function preparedAiReply(query){
   const text=query.toLocaleLowerCase('kk').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const topic=CLASSES.find(item=>text===item.name.toLocaleLowerCase('kk')||text===item.name.toLocaleLowerCase('kk')+' деген не');
   if(topic)return {answer:topic.def+' Сұрағы: '+topic.q,complete:true};
-  const requested=text.match(/^(.+?) (?:деген )?сөйлем(?:ін(?:дегі|де)?|ді|дегі|де)? (?:қандай сөз таптар[ыі](?: бар)?(?: талдап берші)?|сөз таптарын (?:ата(?:шы)?|талда(?:шы)?)|талда(?:шы)?|талдап бер(?:ші)?)$/u);
+  const requested=text.match(/^(.+?) (?:деген )?сөйлем(?:ін(?:дегі|де)?|ді|дегі|де)? (?:қандай сөз таптар[ыі](?: бар)?(?: талдап бер(?:ші)?)?|сөз таптарын (?:ата|талда|анықта|көрсет)(?:шы|ші)?|талда(?:шы)?|талдап бер(?:ші)?)$/u);
   if((requested?.[1]||text)==='мен компьютер қостым'){
     return {answer:'«Мен» — жіктеу есімдігі.\n«Компьютер» — зат есім.\n«Қостым» — жедел өткен шақтағы етістік.',complete:true};
   }
@@ -1190,6 +1230,7 @@ function preparedAiReply(query){
   if(!analysis.length)return null;
   const notes={
     'бүгін қар жауды':'«Бүгін» қашан жауғанын, «қар» не жауғанын, «жауды» қимылды білдіреді.',
+    'бүгін жаңбыр жауды':'«Бүгін» — қашан? «Жаңбыр» — не? «Жауды» — не істеді?',
     'үш оқушы келді':'«Үш» — неше? «Оқушы» — кім? «Келді» — не істеді?'
   };
   const note=notes[words.join(' ')];
@@ -1197,9 +1238,9 @@ function preparedAiReply(query){
   if(unknown.length)analysis.push('Дайын режимде анықтай алмадым: '+unknown.join(', ')+'.');
   return {answer:analysis.join('\n'),complete:!unknown.length};
 }
-function showPrepared(message){
+function showPrepared(message,status=''){
   addAiMessage('Дайын жауап',message);
-  aiStatus.textContent='';
+  aiStatus.textContent=status;
 }
 $('#ai-rule').onclick=()=>{
   const topic=CLASSES.find(item=>item.id===aiTopic.value);
@@ -1221,8 +1262,8 @@ aiForm.onsubmit=async event=>{
   aiQuestion.value='';
   const prepared=preparedAiReply(query);
   if(!aiOnline||!navigator.onLine){
-    if(prepared){showPrepared(prepared.answer);return}
-    aiStatus.textContent='Бұл сұраққа дайын жауап жоқ. Сөз табын таңдап, ереже немесе мысал батырмасын бас.';
+    if(prepared){showPrepared(prepared.answer,'Дайын көмек режимі.');return}
+    aiStatus.textContent=aiOnline?'Интернет қосылғанда еркін сұрақтарға жауап бере аламын.':'Еркін сұрақтар үшін сайт серверіне Gemini қосу керек.';
     return;
   }
   submit.disabled=true;
@@ -1232,7 +1273,7 @@ aiForm.onsubmit=async event=>{
     const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages}),signal:AbortSignal.timeout(25000)});
     const result=await response.json();
     if(!response.ok||typeof result.answer!=='string'||!result.answer.trim()){
-      if(prepared){showPrepared(prepared.answer);return}
+      if(prepared){showPrepared(prepared.answer,result.error||'Gemini қолжетімсіз.');return}
       aiStatus.textContent=result.error||'AI көмекші қазір жауап бере алмады. Дайын көмекті қолдана аласың.';
       return;
     }
@@ -1241,7 +1282,7 @@ aiForm.onsubmit=async event=>{
     addAiMessage('AI көмекші',result.answer);
     aiStatus.textContent='';
   }catch{
-    if(prepared){showPrepared(prepared.answer);return}
+    if(prepared){showPrepared(prepared.answer,'Gemini-ге қосылу мүмкін болмады.');return}
     aiStatus.textContent='AI көмекшіге қосылу мүмкін болмады. Дайын көмекті қолдана аласың.';
   }finally{submit.disabled=false}
 };
