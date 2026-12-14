@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { loadEnvFile } from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { handleRoom } from './rooms.mjs';
 
 try {
   loadEnvFile(fileURLToPath(new URL('./.env', import.meta.url)));
@@ -13,6 +14,8 @@ const key = process.env.GEMINI_API_KEY?.trim();
 const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.1-flash-lite';
 const page = (await readFile(new URL('./index.html', import.meta.url), 'utf8'))
   .replace('id="v-ai" hidden data-online="false"', 'id="v-ai" hidden data-online="' + Boolean(key) + '"');
+const assets = new Map(await Promise.all(['qrcode.js', 'crew.js'].map(async name =>
+  ['/'+name, await readFile(new URL(name, import.meta.url))])));
 const attempts = new Map();
 let dailyWindow = 0;
 let dailyCount = 0;
@@ -28,6 +31,14 @@ createServer(async (req, res) => {
   if (req.method === 'GET' && (path === '/' || path === '/index.html')) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     return res.end(page);
+  }
+  if (req.method === 'GET' && assets.has(path)) {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+    return res.end(assets.get(path));
+  }
+  if (path === '/api/rooms' || path.startsWith('/api/rooms/')) {
+    try { return await handleRoom(req, path, json); }
+    catch { return json(400, {}); }
   }
   if (req.method !== 'POST' || path !== '/api/chat') return json(404, {});
   if (req.headers['sec-fetch-site'] === 'cross-site' || req.headers['content-type'] !== 'application/json') {

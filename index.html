@@ -361,6 +361,17 @@ main{padding-block:36px 64px}
 .mission-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mission-options button{width:100%;min-height:54px;text-align:left;white-space:normal}
 .mission-controls{display:flex;flex-wrap:wrap;gap:8px}
+.crew-card{display:grid;gap:14px;margin-top:16px}
+.crew-card form{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.crew-card label{display:grid;gap:5px}
+.crew-card input,.crew-card select{max-width:100%;padding:10px;background:var(--panel,#10232e);color:inherit;border:1px solid var(--sky);border-radius:8px;font:inherit}
+.crew-card .mission-options button{justify-self:stretch}
+.crew-qr img{display:block;max-width:190px;height:auto;border-radius:8px}
+.crew-qr a{overflow-wrap:anywhere}
+.crew-card [role=status]{min-height:1.4em}
+#v-crew:fullscreen{overflow:auto;max-width:none;padding:clamp(16px,4vw,48px);background:#0e202e}
+#v-crew:fullscreen .crew-card{font-size:clamp(1rem,2.2vw,1.5rem)}
+#v-crew:fullscreen button{font-size:inherit;justify-self:start}
 .mission-knowledge{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
 .mission-knowledge li{border:1px solid var(--sky);border-radius:20px;padding:4px 12px}
 .astronaut-profile{display:grid;grid-template-columns:minmax(170px,260px) minmax(0,1fr);gap:clamp(12px,4vw,36px);align-items:center;margin:18px 0}
@@ -423,6 +434,7 @@ main{padding-block:36px 64px}
   <div class="wrap" role="tablist" aria-label="Тренажер бөлімдері">
     <button class="tab" role="tab" data-v="space">Ғарыш миссиясы</button>
     <button class="tab" role="tab" data-v="exam">Емтихан 100/100</button>
+    <button class="tab" role="tab" data-v="crew">Сынып миссиясы</button>
     <button class="tab" role="tab" data-v="progress">Прогресс</button>
     <button class="tab" role="tab" data-v="plan">ҚМЖ</button>
     <button class="tab" role="tab" data-v="ai">AI көмекші</button>
@@ -431,6 +443,7 @@ main{padding-block:36px 64px}
 
 <main class="wrap">
   <section class="view" id="v-exam" hidden></section>
+  <section class="view" id="v-crew" hidden></section>
   <section class="view" id="v-progress" hidden></section>
   <section class="view" id="v-space" hidden></section>
   <section class="view" id="v-ai" hidden data-online="false">
@@ -503,6 +516,8 @@ main{padding-block:36px 64px}
   </section>
 </main>
 
+<script src="./qrcode.js"></script>
+<script src="./crew.js"></script>
 <script>
 /* ============ ДЕРЕКТЕР ============ */
 const CLASSES=[
@@ -668,7 +683,27 @@ const CTX=[
  ['shy','Біз Жер [[туралы]] хабар жібердік.'],
  ['odag','[[Алақай]], байланыс қалпына келді!'],
  ['elik','Қозғалтқыш [[гүрс]] етті.'],
- ['modal','[[Бәлкім]], бұл белгі көрші планетадан келген шығар.']
+ ['modal','[[Бәлкім]], бұл белгі көрші планетадан келген шығар.'],
+ ['zat','Кемеге [[робот]] көтерілді.'],
+ ['zat','[[Станса]] көкжиектен көрінді.'],
+ ['sin','Біз [[қараңғы]] үңгірге кірдік.'],
+ ['sin','Ғарышкер [[жеңіл]] қорапты көтерді.'],
+ ['san','Кемеде [[алты]] орын бар.'],
+ ['san','[[Екінші]] есік ашылды.'],
+ ['esim','[[Олар]] қонуға дайындалды.'],
+ ['esim','[[Кім]] байланысқа шықты?'],
+ ['est','Робот белгі [[жіберді]].'],
+ ['est','Ғарышкерлер стансаға [[қайтты]].'],
+ ['ust','Кеме [[бірден]] көтерілді.'],
+ ['ust','Робот [[жоғары]] көтерілді.'],
+ ['shy','Ол дулығасын алды, [[бірақ]] қолғаптарын ұмытты.'],
+ ['shy','Стансаға [[дейін]] ұштық.'],
+ ['odag','[[Паһ]], мына көрініс қандай әдемі!'],
+ ['odag','[[Уһ]], ақыры қондық!'],
+ ['elik','Қақпа [[сарт]] етіп ашылды.'],
+ ['elik','Шам [[жалт]] етті.'],
+ ['modal','[[Рас]], бұл белгі бізге таныс.'],
+ ['modal','[[Сөзсіз]], экипаж бұл қиындықты жеңеді.']
 ].map(r=>({c:r[0],s:r[1].includes('[[')?r[1]:r[2]?r[2]:r[1]}));
 CTX[0].s='[[Мектеп]] — білім ордасы.';
 
@@ -780,15 +815,16 @@ function planetTheory(topic){
 
 /* ============ ЕМТИХАН ============ */
 let E=null;
+const EXAM_PER_TOPIC=4, EXAM_MINUTES=40;
 function examIntro(){
   const best=store.exams.reduce((m,e)=>Math.max(m,e.score),0);
-  $('#v-exam').innerHTML='<h2 class="sec-title">Емтихан</h2><p class="lead">20 сұрақ, әр сұрақ 5 ұпай, барлығы 100 ұпай. Әр сөз табынан екі сұрақ түседі. Уақыты 20 минут. Жауапты аяқтамай тұрып өзгертуге болады.</p><div class="card" style="margin-top:20px"><div class="score"><div class="big">'+(store.exams.length?best:'—')+'<small> / 100</small></div><p>'+(store.exams.length?'Үздік нәтиже. Барлығы '+store.exams.length+' әрекет.':'Алғашқы емтиханды тапсырыңыз.')+'</p></div><div class="qfoot" style="justify-content:flex-start"><button class="btn" id="startE">Емтиханды бастау</button></div></div>';
+  $('#v-exam').innerHTML='<h2 class="sec-title">Емтихан</h2><p class="lead">40 сұрақ, барлығы 100 ұпай. Әр сөз табынан төрт сұрақ түседі. Уақыты 40 минут. Жауапты аяқтамай тұрып өзгертуге болады.</p><div class="card" style="margin-top:20px"><div class="score"><div class="big">'+(store.exams.length?best:'—')+'<small> / 100</small></div><p>'+(store.exams.length?'Үздік нәтиже. Барлығы '+store.exams.length+' әрекет.':'Алғашқы емтиханды тапсырыңыз.')+'</p></div><div class="qfoot" style="justify-content:flex-start"><button class="btn" id="startE">Емтиханды бастау</button></div></div>';
   $('#startE').onclick=startExam;
 }
 function startExam(){
   let picked=[];
-  CLASSES.forEach(c=>{picked.push(...shuffle(ALL_SRC.filter(s=>srcCls(s)===c.id)).slice(0,2))});
-  E={list:shuffle(picked).map(build),ans:Array(20).fill(null),i:0,left:1200,over:false,warn:false};
+  CLASSES.forEach(c=>{picked.push(...shuffle(ALL_SRC.filter(s=>srcCls(s)===c.id)).slice(0,EXAM_PER_TOPIC))});
+  E={list:shuffle(picked).map(build),ans:Array(picked.length).fill(null),i:0,left:EXAM_MINUTES*60,over:false,warn:false};
   E.timer=setInterval(()=>{E.left--;const t=$('#tm');if(t){t.textContent=fmt(E.left);t.classList.toggle('low',E.left<=120)}if(E.left<=0)finishExam()},1000);
   examQ();
 }
@@ -797,7 +833,7 @@ function examQ(){
   const q=E.list[E.i],n=E.list.length,v=$('#v-exam');
   const answered=E.ans.filter(a=>a!==null).length;
   v.innerHTML='<div class="qhead"><span>Жауап берілді: '+answered+' / '+n+'</span><span class="timer" id="tm">'+fmt(E.left)+'</span></div><div class="dots" id="dots">'+E.list.map((_,k)=>'<button data-d="'+k+'" class="'+(E.ans[k]!==null?'done ':'')+(k===E.i?'cur':'')+'" aria-label="Сұрақ '+(k+1)+'">'+(k+1)+'</button>').join('')+'</div>'+
-   '<div class="qcard card" style="margin-top:0"><div class="qhead"><span>Сұрақ '+(E.i+1)+' / '+n+'</span><span>5 ұпай</span></div><div class="qprompt">'+q.prompt+'</div>'+(q.sentence?'<div class="sentence">'+q.sentence+'</div>':'')+
+   '<div class="qcard card" style="margin-top:0"><div class="qhead"><span>Сұрақ '+(E.i+1)+' / '+n+'</span><span>2,5 ұпай</span></div><div class="qprompt">'+q.prompt+'</div>'+(q.sentence?'<div class="sentence">'+q.sentence+'</div>':'')+
    '<div class="opts">'+q.opts.map((o,k)=>'<button class="opt'+(E.ans[E.i]===k?' sel':'')+'" data-k="'+k+'"><span class="k">'+LET[k]+'</span><span>'+esc(o.t)+'</span></button>').join('')+'</div>'+
    '<div class="qfoot"><div><button class="btn alt" id="prevE"'+(E.i===0?' disabled':'')+'>Артқа</button> <button class="btn alt" id="nextE"'+(E.i===n-1?' disabled':'')+'>Алға</button></div><button class="btn" id="finE">'+(E.warn?'Иә, аяқтау':'Емтиханды аяқтау')+'</button></div>'+
    (E.warn?'<div class="fb no" style="margin-top:12px">Жауап берілмеген сұрақтар бар: '+(n-answered)+'. Аяқтағыңыз келсе, тағы бір рет басыңыз.</div>':'')+'</div>';
@@ -810,7 +846,7 @@ function examQ(){
 function finishExam(){
   if(!E||E.over)return;E.over=true;clearInterval(E.timer);
   let ok=0;E.list.forEach((q,k)=>{const a=E.ans[k],r=a!==null&&q.opts[a].ok;if(r)ok++;rec(q.cls,r)});
-  const score=ok*5;store.exams.push({score,date:new Date().toISOString().slice(0,10)});store.exams=store.exams.slice(-20);save();hstat();
+  const score=Math.round(ok*100/E.list.length*10)/10;store.exams.push({score,date:new Date().toISOString().slice(0,10)});store.exams=store.exams.slice(-20);save();hstat();
   const msg=score===100?'Тамаша! Толық ұпай: 100/100.':score>=90?'Өте жақсы нәтиже.':score>=75?'Жақсы. Қателермен жұмыс істеңіз.':score>=50?'Қанағаттанарлық. Теорияны қайталаңыз.':'Теорияны қайта оқып шығыңыз.';
   let h='<h2 class="sec-title">Емтихан нәтижесі</h2><div class="card" style="margin-top:16px"><div class="score"><div class="big">'+score+'<small> / 100</small></div><div><p><b>'+msg+'</b></p><p style="color:var(--muted)">Дұрыс жауап: '+ok+' / '+E.list.length+'. Қалған уақыт: '+fmt(Math.max(E.left,0))+'.</p></div></div><div class="qfoot" style="justify-content:flex-start"><button class="btn" id="againE">Қайта тапсыру</button><button class="btn alt" id="toTh2">Планеталарға өту</button></div></div><h3 style="margin-top:28px">Жауаптарды талдау</h3><div class="review">';
   E.list.forEach((q,k)=>{
@@ -953,7 +989,7 @@ planForm.addEventListener('submit',e=>{
 $('#plan-print').addEventListener('click',()=>window.print());
 
 /* ============ НАВИГАЦИЯ ============ */
-const VIEWS=['space','exam','progress','plan','ai'];
+const VIEWS=['space','exam','crew','progress','plan','ai'];
 let activeRoute;
 function go(route){
   if(location.hash.slice(1)!==route)location.hash=route;
@@ -962,8 +998,9 @@ function go(route){
 function show(route){
   const planetId=/^(?:planet|cls)-([a-z]+)$/.exec(route)?.[1];
   const planet=planetId ? BY[planetId] : null;
-  const v=VIEWS.includes(route)?route:'space';
-  const nextRoute=planet?'planet-'+planet.id:v;
+  const crewCode=/^crew-([A-F0-9]{6})$/.exec(route)?.[1];
+  const v=crewCode?'crew':VIEWS.includes(route)?route:'space';
+  const nextRoute=planet?'planet-'+planet.id:crewCode?route:v;
   if(nextRoute===activeRoute)return;
   activeRoute=nextRoute;
   VIEWS.forEach(name=>{$('#v-'+name).hidden=name!==v});
@@ -978,6 +1015,8 @@ function show(route){
     else renderSpace();
   }
   if(v==='exam'&&!E)examIntro();
+  if(v==='crew')openCrew(crewCode);
+  else closeCrew();
   if(v==='progress'){resetArm=false;renderProgress()}
   window.scrollTo(0,0);
 }
@@ -1015,7 +1054,7 @@ const PLANET_GUARDS={
   shy:['🕷️','Тор тоқушы'],odag:['👽','Жаңғырық'],elik:['🐙','Дыбыс егізі'],
   modal:['🔮','Болжаушы']
 };
-const MISSION_LENGTH=8, MISSION_TARGET=6;
+const MISSION_LENGTH=10, MISSION_TARGET=8;
 const MISSION_SHIELD=MISSION_LENGTH-MISSION_TARGET+1;
 function missionQuestions(topic){
   const [recognition,...context]=shuffle(CTX.filter(src=>src.c===topic.id));
