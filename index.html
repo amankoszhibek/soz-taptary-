@@ -368,6 +368,9 @@ main{padding-block:36px 64px}
 .astronaut-model{position:relative;width:178px;height:242px;filter:drop-shadow(0 10px 8px #050b16);--suit:#dbe6ee;--trim:#647b91;--visor:#82d4df}
 .astronaut-model[data-armored]{--suit:#89bcdc;--trim:#173953}
 .astronaut-model[data-elite]{--suit:#a99df3;--trim:#332d6f;--visor:#ffc971}
+.astronaut-model.mission-avatar{width:178px;height:242px;min-width:0;margin:0;zoom:.53;background:none}
+#v-space:fullscreen .astronaut-model.mission-avatar{zoom:.72}
+.astro-next{color:var(--sky)}
 .astronaut-model span{position:absolute;display:block;box-sizing:border-box}
 .astro-torso,.astro-helmet,.astro-arm,.astro-leg,.astro-boot{background:linear-gradient(105deg,var(--suit) 50%,var(--trim));border:2px solid #a0b6c9}
 .astro-helmet{z-index:3;left:49px;top:9px;width:72px;height:72px;border-radius:45% 45% 38% 38%}
@@ -1038,16 +1041,21 @@ const ASTRONAUT_GEAR=[
   ['badge','Жаңа скафандр'],['blaster','Лазерлі бластер'],['shield','Энергия қалқаны'],
   ['lamp','Дулыға шамы'],['jet','Реактивті қозғалтқыш'],['emblem','Командир белгісі']
 ];
-function missionKnowledge(){
-  const learned=CLASSES.filter(topic=>store.missions[topic.id]>0);
-  const level=learned.length;
-  const equipment=level===CLASSES.length?'Командир скафандры':ASTRONAUT_GEAR[level-1]?.[1]||'Бастапқы скафандр';
-  const suit='<div class="astronaut-display" aria-hidden="true"><div class="astronaut-model"'+(level>=4?' data-armored':'')+(level>=10?' data-elite':'')+'>'+
+function astronautEquipment(level){
+  return level===CLASSES.length?'Командир скафандры':ASTRONAUT_GEAR[level-1]?.[1]||'Бастапқы скафандр';
+}
+function astronautModel(level,inArena=false){
+  return '<div aria-hidden="true" class="astronaut-model'+(inArena?' mission-avatar':'')+'"'+(level>=4?' data-armored':'')+(level>=10?' data-elite':'')+'>'+
     '<span class="astro-helmet"></span><span class="astro-visor"></span><span class="astro-torso"></span>'+
     '<span class="astro-arm"></span><span class="astro-arm right"></span><span class="astro-leg"></span><span class="astro-leg right"></span>'+
     '<span class="astro-boot"></span><span class="astro-boot right"></span>'+
-    ASTRONAUT_GEAR.slice(0,level).map(([part])=>'<span class="astro-gear '+part+'"></span>').join('')+'</div></div>';
-  return '<div class="astronaut-profile">'+suit+'<div><p><b>Сен · Ғарышкер</b> · '+level+'-деңгей</p><p>'+equipment+'</p>'+
+    ASTRONAUT_GEAR.slice(0,level).map(([part])=>'<span class="astro-gear '+part+'"></span>').join('')+'</div>';
+}
+function missionKnowledge(){
+  const learned=CLASSES.filter(topic=>store.missions[topic.id]>0);
+  const level=learned.length;
+  return '<div class="astronaut-profile"><div class="astronaut-display">'+astronautModel(level)+'</div><div><p><b>Сен · Ғарышкер</b> · '+level+'-деңгей</p><p>'+astronautEquipment(level)+'</p>'+
+    (level<CLASSES.length?'<p class="astro-next">Келесі планетадан кейін ашылады · '+astronautEquipment(level+1)+'</p>':'')+
     '<p><b>Білімі</b> · '+level+' / '+CLASSES.length+'</p>'+
     (learned.length?'<ul class="mission-knowledge" aria-label="Меңгерген тақырыптар">'+learned.map(topic=>'<li>'+esc(topic.name)+'</li>').join('')+'</ul>':'<p>Әр планетаны алғаш өткенде жаңа жабдық пен тақырып ашылады.</p>')+'</div></div>';
 }
@@ -1082,8 +1090,9 @@ async function playMissionShot(arena,correct){
   const avatars=[...arena.querySelectorAll('.mission-avatar')];
   const [shooter,target]=correct?avatars:[...avatars].reverse();
   const frame=arena.getBoundingClientRect();
-  const from=shooter.getBoundingClientRect(), to=target.getBoundingClientRect();
+  const from=(shooter.querySelector('.blaster')||shooter).getBoundingClientRect(), to=target.getBoundingClientRect();
   const dx=to.left+to.width/2-from.left-from.width/2;
+  const dy=to.top+to.height/2-from.top-from.height/2;
   const bolt=document.createElement('span');
   bolt.className=correct?'mission-bolt':'mission-bolt alien';
   bolt.setAttribute('aria-hidden','true');
@@ -1092,7 +1101,7 @@ async function playMissionShot(arena,correct){
   arena.append(bolt);
   shooter.animate([{scale:1},{scale:1.16},{scale:1}],{duration:300});
   try{
-    await bolt.animate([{transform:'translateX(0) scale(.5)'},{transform:'translateX('+dx+'px) scale(1)'}],{duration:380,easing:'ease-in',fill:'forwards'}).finished;
+    await bolt.animate([{transform:'translate(0,0) scale(.5)'},{transform:'translate('+dx+'px,'+dy+'px) scale(1)'}],{duration:380,easing:'ease-in',fill:'forwards'}).finished;
     if(arena.isConnected){
       await target.animate([{filter:'brightness(1)'},{filter:'brightness(2.4)',scale:.85},{filter:'brightness(1)'}],{duration:180}).finished;
     }
@@ -1118,8 +1127,9 @@ function showMissionQuestion(){
   const {topic,questions,index,score}=mission, q=questions[index];
   const [avatar,guard]=PLANET_GUARDS[topic.id];
   const mistakes=index-score;
+  const level=CLASSES.filter(item=>store.missions[item.id]>0).length;
   space.innerHTML='<article class="card mission-card">'+missionHeading(topic.name+' · сайыс')+
-    '<div class="mission-arena"><div class="mission-player"><span class="mission-avatar" aria-hidden="true">🧑‍🚀</span><b>Сен · Ғарышкер</b><progress id="space-shield" aria-label="Ғарышкер қалқаны" max="'+MISSION_SHIELD+'" value="'+Math.max(0,MISSION_SHIELD-mistakes)+'"></progress></div>'+
+    '<div class="mission-arena"><div class="mission-player">'+astronautModel(level,true)+'<b>Сен · '+level+'-деңгей</b><progress id="space-shield" aria-label="Ғарышкер қалқаны" max="'+MISSION_SHIELD+'" value="'+Math.max(0,MISSION_SHIELD-mistakes)+'"></progress></div>'+
     '<div class="mission-player"><span class="mission-avatar mission-alien" aria-hidden="true">'+avatar+'</span><b>'+guard+'</b><progress id="space-guard" aria-label="Қарсыластың қалқаны" max="'+MISSION_TARGET+'" value="'+Math.max(0,MISSION_TARGET-score)+'"></progress></div></div>'+
     '<p><b>'+(index+1)+' / '+questions.length+'</b> · '+esc(q.prompt)+'</p>'+(q.sentence?'<p class="sentence">'+q.sentence+'</p>':'')+
     '<div class="mission-options">'+q.opts.map((option,i)=>'<button type="button" class="btn alt" data-answer="'+i+'">'+esc(option.t)+'</button>').join('')+'</div>'+
@@ -1165,10 +1175,11 @@ function showMissionResult(){
     store.missions[topic.id]=Math.max(store.missions[topic.id]||0,score);
     save();
   }
+  const level=CLASSES.filter(item=>store.missions[item.id]>0).length;
   space.innerHTML='<article class="card mission-card">'+missionHeading(passed?'Миссия орындалды!':'Миссияны қайталап көр')+
     '<p><b>'+score+' / '+questions.length+'</b> дұрыс жауап.</p>'+
     '<p>'+(passed?'Сен жеңдің! Келесі планетаны таңдауға болады.':'Ережеге қайта қарап, сайысты тағы бір рет баста.')+'</p>'+
-    (newlyLearned?'<p><b>Біліміңе қосылды</b> · '+esc(topic.name)+'</p>':'')+
+    (newlyLearned?'<p><b>Біліміңе қосылды</b> · '+esc(topic.name)+'</p><p><b>Жаңа жабдық ашылды</b> · '+astronautEquipment(level)+'</p>':'')+
     (passed?missionKnowledge():'')+
     '<button class="btn" type="button" id="space-again">Ережеге оралу</button></article>';
   $('#space-back').onclick=()=>{go('space');space.querySelector('h2').focus()};
